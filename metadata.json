@@ -1,0 +1,8 @@
+{
+  "name": "Cyber-Force Bot",
+  "description": "Painel de gestão e automação para bot de WhatsApp com menu de respostas, moderação de grupos e comandos úteis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

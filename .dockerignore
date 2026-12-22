@@ -1,0 +1,9 @@
+node_modules
+dados
+bot-whatsapp.zip
+public/assets/aistudio
+.env
+.env.*
+!.env.example
+.git
+*.log

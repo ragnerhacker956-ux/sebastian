@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cyber-Force Bot</title>
+<meta name="description" content="Bot de WhatsApp com loja e pedidos, proteção anti-burla em grupos, 20 comandos numerados e ações rápidas no telemóvel.">
+<meta property="og:title" content="Cyber-Force Bot">
+<meta property="og:description" content="Bot de WhatsApp com loja e pedidos, proteção anti-burla em grupos, 20 comandos numerados e ações rápidas no telemóvel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080b0f;
+  --surface:#0f141b;
+  --surface-2:#141b24;
+  --line:#1f2a37;
+  --line-strong:#2c3b4d;
+  --text:#e6edf5;
+  --muted:#8b9bb0;
+  --accent:#10b981;
+  --accent-hi:#34d399;
+  --accent-ink:#03150e;
+  --warn:#fbbf24;
+  --danger:#f87171;
+  --danger-bg:rgba(248,113,113,.09);
+  --ok-bg:rgba(16,185,129,.1);
+  --radius:10px;
+  --radius-sm:7px;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0;min-height:100%;overflow-x:hidden}
+body{font:15px/1.5 'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+code,pre,.mono,.cmd-num,.codigo-valor,.stat b{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+img{display:block;max-width:100%}
+
+label{display:block;font-size:.86rem;color:var(--muted);margin-top:.85rem}
+label:first-child{margin-top:0}
+label.check{display:flex;align-items:center;gap:.65rem;color:var(--text);cursor:pointer;min-height:44px;margin-top:.35rem}
+input:not([type=checkbox]),textarea,select{
+  width:100%;margin-top:.35rem;min-height:44px;background:var(--bg);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:.65rem .8rem;font:inherit;color:var(--text);outline:none;
+}
+input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:4.8rem;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin:0;cursor:pointer;flex-shrink:0}
+button{
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;
+  padding:.6rem 1.05rem;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface-2);
+  color:var(--text);font:600 .9rem/1 'Manrope',system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0;
+  transition:border-color .15s var(--ease),background-color .15s var(--ease),color .15s var(--ease),transform .1s var(--ease);
+}
+button:hover{border-color:var(--line-strong);background:#1a2330}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.principal{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.principal:hover{background:var(--accent-hi);border-color:var(--accent-hi)}
+button.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+button.ghost:hover{color:var(--text);border-color:var(--line-strong)}
+button.danger{background:var(--danger-bg);border-color:rgba(248,113,113,.35);color:var(--danger)}
+button.sm{min-height:36px;padding:.4rem .7rem;font-size:.82rem}
+.acoes{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+.acoes.full button{flex:1}
+
+.auth-shell{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.25rem}
+.auth-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.75rem}
+.auth-head{display:flex;align-items:center;gap:.9rem;margin-bottom:1.4rem}
+.logo-mark{width:52px;height:52px;border-radius:50%;overflow:hidden;border:1px solid var(--line-strong);background:var(--surface-2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;color:var(--accent-hi)}
+.logo-mark img{width:100%;height:100%;object-fit:cover}
+.auth-head h1{font-size:1.45rem;line-height:1.15}.auth-head h1 span{color:var(--accent-hi)}
+.auth-sub{margin:.2rem 0 0;font-size:.86rem;color:var(--muted)}
+
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100svh}
+.sidebar{background:var(--surface);border-right:1px solid var(--line);padding:1.25rem;display:flex;flex-direction:column;gap:1.5rem}
+.side-brand{display:flex;align-items:center;gap:.7rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.side-brand .logo-mark{width:36px;height:36px;font-size:.85rem}
+.brand{font-size:1.08rem;font-weight:700;white-space:nowrap}.brand span{color:var(--accent-hi)}
+.nav-list{display:flex;flex-direction:column;gap:.25rem}
+.nav-list button{justify-content:flex-start;width:100%;background:transparent;border-color:transparent;color:var(--muted);font-weight:500;padding:.6rem .75rem}
+.nav-list button:hover{color:var(--text);background:var(--surface-2)}
+.nav-list button.atual{background:var(--surface-2);border-color:var(--line);color:var(--accent-hi);font-weight:600}
+.side-foot{margin-top:auto;padding-top:1rem;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:.6rem}
+.side-email{font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.95rem 1.75rem;border-bottom:1px solid var(--line);background:var(--bg)}
+.topbar-left{display:flex;align-items:center;gap:.65rem;min-width:0}
+.mob-brand{display:none;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.05rem;white-space:nowrap}.mob-brand span{color:var(--accent-hi)}
+.topbar-title{font-size:1.12rem;font-weight:700;white-space:nowrap}
+.topbar-meta{display:flex;align-items:center;gap:.55rem;font-size:.82rem;color:var(--muted);white-space:nowrap}
+.topbar-sep{opacity:.6}
+.bt-power{display:inline-flex;align-items:center;gap:.35rem;min-height:34px;padding:.35rem .7rem;font-size:.78rem;font-weight:700;letter-spacing:.01em;border-radius:var(--radius-sm)}
+.bt-power svg{width:13px;height:13px;flex-shrink:0}
+.state-on{color:var(--accent-hi)}.state-off{color:var(--muted)}.state-wait{color:var(--warn)}
+
+.content{padding:1.75rem;max-width:1120px;width:100%}
+.panel-head{margin-bottom:1.2rem}
+.panel-head h2{font-size:1.35rem;margin-bottom:.25rem}
+.panel-head p{margin:0;color:var(--muted);font-size:.9rem;max-width:65ch}
+
+.surface{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;align-items:start}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.05rem;align-items:stretch}
+.card-col{display:flex;flex-direction:column}.card-col .acoes{margin-top:auto;padding-top:1rem}
+.section-gap{margin-top:1.2rem}
+.divider{border:0;border-top:1px solid var(--line);margin:1.1rem 0}
+.hint{font-size:.86rem;color:var(--muted);line-height:1.55;margin:.35rem 0 0}.hint strong{color:var(--text)}
+
+.seg{display:inline-flex;flex-wrap:wrap;gap:.25rem;padding:.25rem;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.seg button{min-height:36px;padding:.35rem .8rem;border-color:transparent;background:transparent;color:var(--muted);font-size:.84rem;font-weight:500}
+.seg button.atual{background:var(--surface-2);border-color:var(--line);color:var(--accent-hi);font-weight:600}
+
+.emoji-row{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.emoji-row button{min-height:42px;min-width:44px;padding:.35rem .55rem;font-size:1.15rem}
+.emoji-row button.atual{border-color:var(--accent);background:var(--ok-bg)}
+
+.feedback{margin-top:.9rem;padding:.75rem .95rem;border-radius:var(--radius-sm);font-size:.88rem;border:1px solid var(--line);background:var(--bg)}
+.feedback.ok{border-color:rgba(16,185,129,.45);background:var(--ok-bg);color:var(--accent-hi)}
+.feedback.err{border-color:rgba(248,113,113,.4);background:var(--danger-bg);color:var(--danger)}
+
+.inst-bar{display:flex;gap:.6rem;margin-top:.55rem}.inst-bar input{margin-top:0!important;flex:1}
+.group-bar{display:flex;gap:.6rem;align-items:flex-end;margin-top:.5rem}.group-bar>div{flex:1;min-width:0}
+.row-2{display:grid;grid-template-columns:1fr 110px;gap:.6rem}
+.linha-horas{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+
+.qr-wrap{display:flex;justify-content:center;padding:1rem;background:#fff;border-radius:8px;width:fit-content;margin:1rem auto}
+.qr-wrap img{width:210px;height:210px}
+.codigo-box{border:1px solid var(--line-strong);background:var(--bg);border-radius:var(--radius);padding:1.25rem;text-align:center;margin:1rem 0 0}
+.codigo-valor{font-size:1.85rem;font-weight:700;letter-spacing:.2em;color:var(--accent-hi);margin:.5rem 0 .9rem;user-select:all}
+
+.cmd-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1rem}
+.cmd-search{max-width:300px;margin-top:0!important}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+thead th{text-align:left;padding:.7rem .9rem;font-size:.76rem;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:.65rem .9rem;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+.cmd-num{color:var(--accent-hi);font-weight:700;white-space:nowrap;width:48px}
+.cmd-name{color:var(--text);font-weight:600;white-space:nowrap}
+.cmd-ex{color:var(--muted);font-size:.82rem;white-space:nowrap}
+
+.cmd-cards{display:none;flex-direction:column;gap:.6rem}
+.cmd-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.85rem .95rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.cmd-card-info{min-width:0}
+.cmd-card-title{display:flex;align-items:center;gap:.5rem;font-size:.94rem}
+.cmd-card-desc{font-size:.83rem;color:var(--muted);margin-top:.18rem}
+.cmd-card-ex{font-size:.78rem;color:var(--accent-hi);margin-top:.18rem;word-break:break-word}
+
+.wa-screen{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;max-height:460px;overflow-y:auto}
+.wa-bubble{margin:0;white-space:pre-wrap;word-break:break-word;font-size:.77rem;line-height:1.5;color:#d3e2d9}
+
+.item-row{border-top:1px solid var(--line);padding-top:.9rem;margin-top:.9rem}
+.item-row:first-child{border-top:0;padding-top:0;margin-top:0}
+.item-row-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.55rem}
+
+.meta-line{font-size:.8rem;color:var(--muted);margin-top:.2rem}
+.entry-text{font-size:.86rem;color:var(--text);margin:.45rem 0;word-break:break-word}
+.empty{padding:1.25rem;text-align:center;color:var(--muted);font-size:.88rem}
+.st-open{color:var(--warn)}.st-bad{color:var(--danger)}.st-ok{color:var(--accent-hi)}
+
+.kpi-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-bottom:1.2rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
+.stat span{display:block;font-size:.78rem;color:var(--muted);margin-bottom:.2rem}
+.stat b{font-size:1.5rem;font-weight:700}.stat b.em{color:var(--accent-hi)}
+
+details.admin-box{width:100%;max-width:420px;margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.85rem 1rem}
+.app details.admin-box{max-width:none;margin:0 1.75rem 1.75rem;width:auto}
+details.admin-box summary{cursor:pointer;font-size:.88rem;font-weight:600;color:var(--muted)}
+.admin-user{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;border-top:1px solid var(--line);padding:.65rem 0;margin-top:.65rem;font-size:.88rem}
+
+.mob-nav{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);
+  border-top:1px solid var(--line);padding:.35rem .3rem calc(.35rem + env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);gap:.2rem;
+}
+.mob-nav button{min-height:46px;padding:.3rem .15rem;font-size:.72rem;font-weight:600;background:transparent;border-color:transparent;color:var(--muted);border-radius:8px}
+.mob-nav button.atual{background:var(--surface-2);border-color:var(--line);color:var(--accent-hi)}
+
+#aviso{
+  position:fixed;left:1rem;right:1rem;bottom:calc(74px + env(safe-area-inset-bottom));
+  background:var(--surface-2);border:1px solid var(--accent);color:var(--text);
+  padding:.7rem .95rem;border-radius:var(--radius-sm);font-size:.88rem;text-align:center;z-index:60;
+}
+@media (min-width:961px){#aviso{left:auto;right:1.5rem;bottom:1.5rem;min-width:240px;text-align:left}}
+
+@media (max-width:960px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .mob-nav{display:grid}
+  .mob-brand{display:inline}
+  .topbar{padding:.7rem .85rem}
+  .topbar-title,.topbar-plan,.topbar-sep{display:none}
+  .content{padding:1rem 1rem calc(84px + env(safe-area-inset-bottom))}
+  .surface{padding:1rem}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .kpi-strip{gap:.5rem}.stat{padding:.75rem .55rem;text-align:center}.stat b{font-size:1.25rem}
+  .inst-bar,.group-bar{flex-direction:column;align-items:stretch}
+  .table-wrap.desktop-only{display:none}
+  .cmd-cards{display:flex}
+  .cmd-search{max-width:none}
+  .app details.admin-box{margin:0 1rem calc(84px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="login" class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-head">
+      <div class="logo-mark"><img src="logo.jpg" alt="Cyber-Force" onerror="this.remove();this.parentNode.textContent='CF'"></div>
+      <div>
+        <h1>Cyber-<span>Force</span> Bot</h1>
+        <p class="auth-sub">Vendas, anti-burla e automação WhatsApp</p>
+      </div>
+    </div>
+    <h2 style="font-size:1.05rem;margin-bottom:.25rem">Entrar na conta</h2>
+    <label>Email<input id="email" type="email" autocomplete="email" placeholder="seu@email.com"></label>
+    <label>Senha do painel (mínimo 8)<input id="senha" type="password" autocomplete="current-password" placeholder="••••••••"></label>
+    <div class="acoes full">
+      <button type="button" class="principal" onclick="acesso('entrar')">Entrar</button>
+      <button type="button" onclick="acesso('registar')">Criar conta</button>
+    </div>
+  </div>
+  <details id="adminLogin" class="admin-box" hidden>
+    <summary>Administrador</summary>
+    <label>Chave de administrador<input id="chave" type="password"></label>
+    <div class="acoes"><button type="button" onclick="clientes()">Ver clientes</button></div>
+    <div id="lista"></div>
+  </details>
+</section>
+
+<div id="painel" class="app" hidden>
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="logo-mark"><img src="logo.jpg" alt="Cyber-Force" onerror="this.remove();this.parentNode.textContent='CF'"></div>
+      <div class="brand">Cyber-<span>Force</span></div>
+    </div>
+    <nav class="nav-list" aria-label="Menu principal">
+      <button type="button" data-aba="ligacao">Ligação</button>
+      <button type="button" data-aba="acoes">Ações</button>
+      <button type="button" data-aba="loja">Loja</button>
+      <button type="button" data-aba="denuncias">Denúncias</button>
+      <button type="button" data-aba="menu">Menu (20)</button>
+    </nav>
+    <div class="side-foot">
+      <span id="userEmail" class="side-email"></span>
+      <button type="button" class="ghost sm" onclick="sair()">Terminar sessão</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="mob-brand">Cyber-<span>Force</span></span>
+        <span id="tituloAba" class="topbar-title">Ligação</span>
+      </div>
+      <div class="topbar-meta">
+        <span id="planoTexto" class="topbar-plan"></span>
+        <span class="topbar-sep" aria-hidden="true">·</span>
+        <strong id="waEstado" class="state-off">desligado</strong>
+        <button type="button" id="btPower" class="bt-power danger" onclick="alternarBot()" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+          <span id="btPowerTxt">Desligar BOT</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 1. Ligação -->
+      <div data-painel="ligacao">
+        <div class="panel-head">
+          <h2>Vincular WhatsApp</h2>
+          <p>Ligue por código de número (ideal para telemóvel) ou QR Code (computador).</p>
+        </div>
+        <div class="grid-2">
+          <div class="surface">
+            <div id="escolhaModo">
+              <div class="seg" role="tablist">
+                <button type="button" data-modo="codigo" class="atual">Número (telemóvel)</button>
+                <button type="button" data-modo="qr">Código QR</button>
+              </div>
+              <div data-modo-painel="codigo">
+                <p class="hint">Escreva o número com código do país. No WhatsApp: Dispositivos ligados → Ligar um dispositivo → <strong>Ligar com número de telefone</strong>.</p>
+                <label>Número do WhatsApp<input id="numero" type="tel" inputmode="numeric" placeholder="Ex: 244923456789"></label>
+                <div class="acoes full"><button type="button" class="principal" onclick="ligarCodigo()">Gerar código</button></div>
+              </div>
+              <div data-modo-painel="qr" hidden>
+                <p class="hint">Clique em ligar e leia o QR Code com o telemóvel.</p>
+                <div class="acoes full"><button type="button" class="principal" onclick="ligarQR()">Ligar com QR</button></div>
+              </div>
+            </div>
+            <p id="erroLigacao" class="feedback err" hidden></p>
+            <div id="qrWrap" class="qr-wrap" hidden><img id="qr" alt="Código QR"></div>
+            <div id="blocoCodigo" class="codigo-box" hidden>
+              <p class="hint" style="margin:0">Digite este código no WhatsApp:</p>
+              <div id="codigoValor" class="codigo-valor"></div>
+              <button type="button" onclick="copiarTexto($('codigoValor').textContent.replace('-',''),'Código copiado!')">Copiar código</button>
+            </div>
+            <div id="blocoPausado" class="feedback" hidden>
+              <strong>BOT desligado.</strong> O seu WhatsApp continua vinculado — pode religar quando quiser sem ler QR ou código.
+            </div>
+            <div class="acoes full">
+              <button type="button" id="btPausar" class="danger" onclick="alternarBot()" hidden>Desligar BOT</button>
+              <button type="button" id="btDesligar" class="ghost" onclick="confirmarDesvincular()" hidden>Desvincular WhatsApp</button>
+            </div>
+          </div>
+
+          <div class="surface">
+            <h3 style="font-size:1.02rem;margin-bottom:.5rem">O que este bot faz</h3>
+            <p class="hint" style="margin-top:0">• <strong>Vende no WhatsApp</strong>: catálogo de produtos + pedidos (<code>06</code> / <code>!loja</code>).</p>
+            <p class="hint">• <strong>Combate burlas em grupos</strong>: deteta golpes, alerta membros, regista denúncias (<code>16</code> / <code>!denunciar</code>) e mantém lista negra.</p>
+            <p class="hint">• <strong>Ações nos grupos</strong>: menciona inativos, dá likes automáticos e cria jogos (<code>Quiz</code>, <code>Charada</code>, <code>Sorteio</code>).</p>
+            <p class="hint">• <strong>20 comandos</strong> numerados de <code>01</code> a <code>20</code> (ex.: <code>02 Luanda</code>).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Ações / Instruções ao Bot -->
+      <div data-painel="acoes" hidden>
+        <div class="panel-head">
+          <h2>Instruções ao bot</h2>
+          <p>Dê ordens diretas para os seus grupos ou use os botões rápidos.</p>
+        </div>
+
+        <div class="surface">
+          <label for="instrucaoInput">Escreva uma instrução</label>
+          <div class="inst-bar">
+            <input id="instrucaoInput" placeholder="Ex: menciona inativos no grupo Família | coloca likes ❤️ | cria um quiz">
+            <button type="button" class="principal" onclick="executarTexto()">Executar</button>
+          </div>
+          <div class="group-bar">
+            <div>
+              <label for="grupoAlvo">Grupo alvo (opcional)</label>
+              <select id="grupoAlvo"><option value="">Todos os grupos</option></select>
+            </div>
+            <button type="button" class="ghost" onclick="carregarGruposWA()">Atualizar grupos</button>
+          </div>
+          <div id="acaoFeedback" class="feedback" hidden></div>
+        </div>
+
+        <div class="grid-3 section-gap">
+          <div class="surface card-col">
+            <h3 style="font-size:1.02rem">Mencionar inativos</h3>
+            <p class="hint">Menciona os membros que não estão a conversar no grupo escolhido (ou em todos).</p>
+            <div class="acoes full"><button type="button" class="principal" onclick="executarAcao('inativos')">Mencionar agora</button></div>
+          </div>
+
+          <div class="surface card-col">
+            <h3 style="font-size:1.02rem">Auto-like nas msgs</h3>
+            <label class="check"><input type="checkbox" id="likeAtivo">Reagir às mensagens</label>
+            <div class="emoji-row" id="emojiPicker">
+              <button type="button" data-emoji="👍" class="atual">👍</button>
+              <button type="button" data-emoji="❤️">❤️</button>
+              <button type="button" data-emoji="🔥">🔥</button>
+              <button type="button" data-emoji="👏">👏</button>
+              <button type="button" data-emoji="😂">😂</button>
+            </div>
+            <div class="acoes full"><button type="button" onclick="salvarLike()">Guardar likes</button></div>
+          </div>
+
+          <div class="surface card-col">
+            <h3 style="font-size:1.02rem">Criar jogo no grupo</h3>
+            <p class="hint">Lança um jogo interativo no grupo escolhido ou em todos.</p>
+            <div class="seg" style="margin-top:.75rem;width:100%;display:grid;grid-template-columns:repeat(3,1fr)" id="jogoTipo">
+              <button type="button" data-tipo="quiz" class="atual">Quiz</button>
+              <button type="button" data-tipo="charada">Charada</button>
+              <button type="button" data-tipo="sorteio">Sorteio</button>
+            </div>
+            <div class="acoes full"><button type="button" class="principal" onclick="lancarJogo()">Lançar jogo</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Loja (Vendas & Pedidos) -->
+      <div data-painel="loja" hidden>
+        <div class="panel-head">
+          <h2>Loja e vendas</h2>
+          <p>Os clientes enviam <code>06</code> ou <code>!loja</code> para ver o catálogo e <code>06 comprar 1</code> para fazer pedido.</p>
+        </div>
+        <div class="grid-2">
+          <div class="surface">
+            <h3 style="font-size:1.02rem;margin-bottom:.4rem">Catálogo de produtos</h3>
+            <label>Instruções de pagamento (IBAN, Multicaixa Express, PIX...)<textarea id="lojaPagamento" placeholder="Ex: Multicaixa Express: 923 000 000 / IBAN: AO06..."></textarea></label>
+            <hr class="divider">
+            <div id="produtosLista"></div>
+            <div class="acoes full">
+              <button type="button" onclick="addProduto()">Adicionar produto</button>
+              <button type="button" class="principal" onclick="salvarLoja()">Guardar loja</button>
+            </div>
+          </div>
+          <div class="surface">
+            <h3 style="font-size:1.02rem;margin-bottom:.4rem">Pedidos recebidos</h3>
+            <div id="pedidosLista"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Denúncias & Anti-Burla -->
+      <div data-painel="denuncias" hidden>
+        <div class="panel-head">
+          <h2>Proteção e denúncias de burla</h2>
+          <p>Deteta golpes automaticamente em grupos, regista denúncias de membros (<code>!denunciar</code>) e alerta sobre números na lista negra.</p>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="stat"><span>Abertas</span><b id="statDenAbertas" class="em">0</b></div>
+          <div class="stat"><span>Total</span><b id="statDenTotal">0</b></div>
+          <div class="stat"><span>Lista negra</span><b id="statBlTotal">0</b></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="surface">
+            <h3 style="font-size:1.02rem;margin-bottom:.3rem">Defesa automática</h3>
+            <label class="check"><input type="checkbox" id="antiburla">Detetar burlas automaticamente nos grupos</label>
+            <label class="check"><input type="checkbox" id="apagarBurla">Apagar mensagem suspeita (bot precisa ser admin)</label>
+            <div class="acoes full"><button type="button" class="principal" onclick="salvarAntiBurla()">Guardar proteção</button></div>
+            <hr class="divider">
+            <h3 style="font-size:1.02rem;margin-bottom:.35rem">Lista negra de números</h3>
+            <label>Número suspeito (com código do país)<input id="blNumero" type="tel" inputmode="numeric" placeholder="Ex: 244923456789"></label>
+            <label>Motivo<input id="blMotivo" placeholder="Ex: Pediu código do WhatsApp"></label>
+            <div class="acoes full"><button type="button" onclick="addBlacklist()">Adicionar à lista negra</button></div>
+            <div id="blLista" style="margin-top:.9rem"></div>
+          </div>
+
+          <div class="surface">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.5rem">
+              <h3 style="font-size:1.02rem">Denúncias registadas</h3>
+              <button type="button" class="ghost sm" onclick="limparDenuncias()">Limpar resolvidas</button>
+            </div>
+            <div id="denunciasLista"></div>
+            <hr class="divider">
+            <p class="hint" style="margin-top:0"><strong>Denúncia oficial ao WhatsApp:</strong> o bot não envia denúncias em massa automáticas. Para bloquear oficialmente uma conta ou grupo burlão, abra o perfil/grupo no WhatsApp e toque em <strong>Denunciar</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Menu (sub-abas: 20 Comandos | Grupos | Mais) -->
+      <div data-painel="menu" hidden>
+        <div class="seg" style="margin-bottom:1.1rem" id="subTabs">
+          <button type="button" data-sub="cmds" class="atual">20 Comandos</button>
+          <button type="button" data-sub="cfgGrupos">Grupos</button>
+          <button type="button" data-sub="mais">Automações</button>
+        </div>
+
+        <div data-sub-painel="cmds">
+          <div class="cmd-toolbar">
+            <div id="filtroCats" class="seg"></div>
+            <input id="buscaCmd" class="cmd-search" placeholder="Pesquisar (ex: 06, loja, nif)..." oninput="renderCatalogo()">
+          </div>
+          <div class="table-wrap desktop-only">
+            <table>
+              <thead><tr><th>Nº</th><th>Comando</th><th>Descrição</th><th>Exemplo</th><th></th></tr></thead>
+              <tbody id="tabelaComandos"></tbody>
+            </table>
+          </div>
+          <div id="cardsComandos" class="cmd-cards"></div>
+          <div class="grid-2 section-gap">
+            <div class="surface">
+              <h3 style="font-size:1.02rem;margin-bottom:.4rem">Pré-visualização no WhatsApp</h3>
+              <div class="wa-screen"><pre id="menuPreview" class="wa-bubble mono"></pre></div>
+              <div class="acoes full"><button type="button" class="ghost" onclick="copiarTexto($('menuPreview').textContent,'Menu copiado!')">Copiar menu</button></div>
+            </div>
+            <div class="surface">
+              <h3 style="font-size:1.02rem;margin-bottom:.4rem">Opções extras de atendimento</h3>
+              <label>Nota ou saudação extra<textarea id="saudacao"></textarea></label>
+              <div id="opcoes" style="margin-top:.75rem"></div>
+              <div class="acoes full">
+                <button type="button" onclick="opcao()">Adicionar opção</button>
+                <button type="button" class="principal" onclick="gravar()">Guardar menu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div data-sub-painel="cfgGrupos" hidden>
+          <div class="grid-2">
+            <div class="surface">
+              <label class="check"><input type="checkbox" id="ligado">Ativar bot nos grupos</label>
+              <label class="check"><input type="checkbox" id="antilink">Apagar links (bot precisa ser admin)</label>
+              <label class="check"><input type="checkbox" id="antispam">Anti-spam / flood (5 msgs em 5s)</label>
+              <label>Boas-vindas ({nome} e {grupo})<textarea id="boasVindas"></textarea></label>
+              <label>Despedida (vazio = desligada)<textarea id="despedida"></textarea></label>
+              <label>Palavras proibidas (vírgula)<input id="palavras" placeholder="spam, golpe"></label>
+              <label>Regras<textarea id="regras"></textarea></label>
+              <div class="acoes full"><button type="button" class="principal" onclick="gravarGrupo()">Guardar grupos</button></div>
+            </div>
+            <div class="surface">
+              <h3 style="font-size:1.02rem;margin-bottom:.5rem">Comandos no grupo</h3>
+              <div id="listaGrupoCmds"></div>
+            </div>
+          </div>
+        </div>
+
+        <div data-sub-painel="mais" hidden>
+          <div class="kpi-strip">
+            <div class="stat"><span>Mensagens</span><b id="statMsgs">0</b></div>
+            <div class="stat"><span>Comandos</span><b id="statCmds">0</b></div>
+            <div class="stat"><span>No menu</span><b id="statTotal" class="em">20</b></div>
+          </div>
+          <div class="grid-2">
+            <div class="surface">
+              <h3 style="font-size:1.02rem;margin-bottom:.3rem">Palavras-chave</h3>
+              <p class="hint" style="margin:0 0 .8rem">Auto-resposta no privado antes do menu.</p>
+              <div id="gatilhos"></div>
+              <div class="acoes full">
+                <button type="button" onclick="gatilho()">Adicionar palavra</button>
+                <button type="button" class="principal" onclick="gravarAutomacao()">Guardar</button>
+              </div>
+            </div>
+            <div class="surface">
+              <h3 style="font-size:1.02rem;margin-bottom:.3rem">Modo ausência</h3>
+              <label class="check"><input type="checkbox" id="ausLigado">Ativar ausência</label>
+              <div class="linha-horas">
+                <label>Das<input id="ausInicio" type="time"></label>
+                <label>Até<input id="ausFim" type="time"></label>
+              </div>
+              <label>Mensagem<textarea id="ausMsg" placeholder="Respondemos a partir das 8h."></textarea></label>
+              <div class="acoes full"><button type="button" class="principal" onclick="gravarAutomacao()">Guardar horário</button></div>
+              <hr class="divider">
+              <div class="acoes full" style="margin-top:0"><button type="button" class="ghost" onclick="sair()">Terminar sessão</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <details id="admin" class="admin-box" hidden>
+      <summary>Administrador</summary>
+      <div class="acoes"><button type="button" onclick="clientes()">Atualizar clientes</button></div>
+      <div id="listaPainel"></div>
+    </details>
+  </div>
+
+  <nav class="mob-nav" aria-label="Navegação mobile">
+    <button type="button" data-aba="ligacao">Ligação</button>
+    <button type="button" data-aba="acoes">Ações</button>
+    <button type="button" data-aba="loja">Loja</button>
+    <button type="button" data-aba="denuncias">Denúncias</button>
+    <button type="button" data-aba="menu">Menu</button>
+  </nav>
+</div>
+
+<div id="aviso" role="status" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id)
+const TITULOS={ligacao:'Ligação',acoes:'Ações',loja:'Loja',denuncias:'Denúncias',menu:'Menu (20)'}
+const CMDS_GRUPO=[
+  ['!denunciar motivo','Denuncia burla e alerta admins'],
+  ['!loja','Catálogo de produtos e pedidos'],
+  ['!inativos','Menciona quem não conversa'],
+  ['!like on 👍 / off','Liga ou desliga auto-like'],
+  ['!jogo quiz/charada/sorteio','Cria jogo no grupo'],
+  ['!regras / !definirregras','Ver ou mudar regras'],
+  ['!ranking / !resetranking','Atividade do grupo'],
+  ['!todos aviso / !anuncio','Menciona todos'],
+  ['!fechar / !abrir','Fecha ou abre grupo'],
+  ['!add num / !remover @p','Gerir membros'],
+  ['!advertir @p / !perdoar @p','Advertências (3 remove)'],
+  ['!apagar / !fixar','Apaga ou fixa msg']
+]
+let tempo,catalogoDados=[],catAtiva='Todos',emojiAtivo='👍',jogoAtivo='quiz'
+
+function avisar(t){$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(tempo);tempo=setTimeout(()=>$('aviso').hidden=true,3500)}
+const erro=e=>avisar(e.message)
+
+async function api(rota,corpo,metodo){
+  const r=await fetch('/api/'+rota,{
+    method:metodo||(corpo!==undefined?'POST':'GET'),
+    headers:{'Content-Type':'application/json','x-admin':$('chave')?.value||''},
+    body:corpo!==undefined?JSON.stringify(corpo):undefined
+  })
+  const d=await r.json(); if(!r.ok) throw Error(d.erro||'Erro no servidor.'); return d
+}
+
+const acesso=rota=>api(rota,{email:$('email').value,senha:$('senha').value}).then(carregar).catch(erro)
+async function sair(){ await api('sair',{}).catch(()=>{}); $('painel').hidden=true; $('login').hidden=false }
+
+function aba(nome){
+  document.querySelectorAll('[data-painel]').forEach(p=>p.hidden=p.dataset.painel!==nome)
+  document.querySelectorAll('[data-aba]').forEach(b=>b.className=b.dataset.aba===nome?'atual':'')
+  $('tituloAba').textContent=TITULOS[nome]||nome
+  if(nome==='acoes') carregarGruposWA()
+}
+document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>aba(b.dataset.aba)); aba('ligacao')
+
+document.querySelectorAll('#subTabs button').forEach(b=>b.onclick=()=>{
+  const sub=b.dataset.sub
+  document.querySelectorAll('#subTabs button').forEach(x=>x.className=x===b?'atual':'')
+  document.querySelectorAll('[data-sub-painel]').forEach(p=>p.hidden=p.dataset.subPainel!==sub)
+})
+
+function modo(nome){
+  document.querySelectorAll('[data-modo-painel]').forEach(p=>p.hidden=p.dataset.modoPainel!==nome)
+  document.querySelectorAll('[data-modo]').forEach(b=>b.className=b.dataset.modo===nome?'atual':'')
+}
+document.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>modo(b.dataset.modo))
+document.querySelectorAll('#emojiPicker button').forEach(b=>b.onclick=()=>{
+  emojiAtivo=b.dataset.emoji
+  document.querySelectorAll('#emojiPicker button').forEach(x=>x.className=x===b?'atual':'')
+})
+document.querySelectorAll('#jogoTipo button').forEach(b=>b.onclick=()=>{
+  jogoAtivo=b.dataset.tipo
+  document.querySelectorAll('#jogoTipo button').forEach(x=>x.className=x===b?'atual':'')
+})
+
+let estadoAtual={estado:'desligado',pausado:false,temSessao:false},confirmarUnlinkTimer=null
+async function alternarBot(){
+  const desligarAgora=!(estadoAtual.pausado && estadoAtual.temSessao)
+  try{
+    const r=await api('bot',{pausado:desligarAgora})
+    avisar(r.pausado?'BOT desligado (WhatsApp continua vinculado)':'BOT ligado')
+    ver()
+  }catch(e){erro(e)}
+}
+function confirmarDesvincular(){
+  const bt=$('btDesligar')
+  if(estadoAtual.estado!=='ligado' && !(estadoAtual.temSessao && estadoAtual.pausado)){
+    api('desligar',{}).then(ver).catch(erro); return
+  }
+  if(bt.dataset.confirm==='1'){
+    clearTimeout(confirmarUnlinkTimer); delete bt.dataset.confirm
+    bt.className='ghost'
+    api('desligar',{}).then(()=>{avisar('WhatsApp desvinculado');ver()}).catch(erro)
+    return
+  }
+  bt.dataset.confirm='1'; bt.className='danger'; bt.textContent='Confirmar desvinculação'
+  clearTimeout(confirmarUnlinkTimer)
+  confirmarUnlinkTimer=setTimeout(()=>{
+    delete bt.dataset.confirm; bt.className='ghost'; bt.textContent='Desvincular WhatsApp'
+  },5000)
+}
+const ligarQR=()=>api('ligar',{modo:'qr'}).then(ver).catch(erro)
+const ligarCodigo=()=>api('ligar',{modo:'codigo',numero:$('numero').value}).then(ver).catch(erro)
+async function copiarTexto(texto,msg='Copiado!'){
+  try{await navigator.clipboard.writeText(texto);avisar(msg)}catch{avisar('Selecione e copie manualmente.')}
+}
+function mostrarFeedbackAcao(msg,ok=true){
+  const el=$('acaoFeedback'); el.hidden=false; el.className='feedback '+(ok?'ok':'err'); el.textContent=msg
+}
+async function carregarGruposWA(){
+  try{
+    const d=await api('grupos-wa')
+    const sel=$('grupoAlvo'), prev=sel.value; sel.innerHTML=''
+    const o0=document.createElement('option'); o0.value=''; o0.textContent=d.conectado?'Todos os grupos':'Ligue o WhatsApp para listar grupos'; sel.append(o0)
+    for(const g of (d.grupos||[])){const o=document.createElement('option'); o.value=g.id; o.textContent=`${g.nome} (${g.membros})`; sel.append(o)}
+    if([...sel.options].some(o=>o.value===prev)) sel.value=prev
+  }catch{}
+}
+async function executarAcao(acao,extra={}){
+  try{const res=await api('acao',{acao,grupo:$('grupoAlvo').value,...extra}); mostrarFeedbackAcao(res.mensagem||'Feito!',true); avisar(res.mensagem||'Feito!')}
+  catch(e){mostrarFeedbackAcao(e.message,false); erro(e)}
+}
+const salvarLike=()=>executarAcao('like',{ligado:$('likeAtivo').checked,emoji:emojiAtivo})
+const lancarJogo=()=>executarAcao('jogo',{tipo:jogoAtivo})
+const executarTexto=()=>executarAcao('instrucao',{instrucao:$('instrucaoInput').value})
+
+/* Loja */
+function addProduto(p={nome:'',preco:'',moeda:'AOA',desc:'',disponivel:true}){
+  const f=document.createElement('div'); f.className='item-row'
+  const nome=document.createElement('input'); nome.placeholder='Nome do produto'; nome.value=p.nome||''
+  const r2=document.createElement('div'); r2.className='row-2'
+  const preco=document.createElement('input'); preco.type='number'; preco.step='0.01'; preco.placeholder='Preço'; preco.value=p.preco!==undefined?p.preco:''
+  const moeda=document.createElement('input'); moeda.placeholder='AOA'; moeda.value=p.moeda||'AOA'
+  r2.append(preco,moeda)
+  const desc=document.createElement('input'); desc.placeholder='Descrição curta'; desc.value=p.desc||''
+  const foot=document.createElement('div'); foot.className='item-row-foot'
+  const lbl=document.createElement('label'); lbl.className='check'; lbl.style.marginTop='0'
+  const chk=document.createElement('input'); chk.type='checkbox'; chk.checked=p.disponivel!==false
+  lbl.append(chk,document.createTextNode('Disponível'))
+  const rm=document.createElement('button'); rm.type='button'; rm.className='danger sm'; rm.textContent='Remover'
+  rm.onclick=()=>f.remove()
+  foot.append(lbl,rm); f.append(nome,r2,desc,foot); $('produtosLista').append(f)
+}
+async function salvarLoja(){
+  try{
+    const produtos=[...$('produtosLista').children].map(f=>{
+      const r2=f.children[1]
+      return {nome:f.children[0].value,preco:r2.children[0].value,moeda:r2.children[1].value,desc:f.children[2].value,disponivel:f.children[3].querySelector('input').checked}
+    })
+    await api('loja',{pagamento:$('lojaPagamento').value,produtos})
+    avisar('Loja guardada!')
+  }catch(e){erro(e)}
+}
+function renderPedidos(lista){
+  const box=$('pedidosLista'); box.innerHTML=''
+  if(!lista.length){const e=document.createElement('div'); e.className='empty'; e.textContent='Sem pedidos ainda. Clientes usam 06 comprar 1.'; box.append(e); return}
+  for(const p of lista){
+    const row=document.createElement('div'); row.className='item-row'
+    const top=document.createElement('div'); top.style.cssText='display:flex;justify-content:space-between;gap:.5rem;font-weight:600'
+    const t=document.createElement('span'); t.textContent=`#${p.id} · ${p.produto}`
+    const st=document.createElement('span'); st.className=p.status==='entregue'||p.status==='pago'?'st-ok':p.status==='cancelado'?'st-bad':'st-open'; st.textContent=p.status
+    top.append(t,st)
+    const meta=document.createElement('div'); meta.className='meta-line'; meta.textContent=`${p.cliente} · ${Number(p.preco).toFixed(2)} ${p.moeda} · ${new Date(p.criadoEm).toLocaleString('pt')}`
+    row.append(top,meta)
+    if(p.obs){const ob=document.createElement('div'); ob.className='entry-text'; ob.textContent='Obs: '+p.obs; row.append(ob)}
+    const acts=document.createElement('div'); acts.className='acoes'; acts.style.marginTop='.5rem'
+    for(const [lbl,status] of [['Pago','pago'],['Entregue','entregue'],['Cancelar','cancelado']]){
+      const b=document.createElement('button'); b.type='button'; b.className='sm'+(status==='cancelado'?' danger':' ghost'); b.textContent=lbl
+      b.onclick=async()=>{try{await api('pedidos/'+p.id,{status});carregar()}catch(e){erro(e)}}
+      acts.append(b)
+    }
+    row.append(acts); box.append(row)
+  }
+}
+
+/* Denúncias & Lista Negra */
+const salvarAntiBurla=()=>api('grupo',{antiburla:$('antiburla').checked,apagarBurla:$('apagarBurla').checked}).then(()=>avisar('Proteção guardada!')).catch(erro)
+async function addBlacklist(){
+  try{
+    const r=await api('blacklist',{acao:'add',numero:$('blNumero').value,motivo:$('blMotivo').value})
+    $('blNumero').value=''; $('blMotivo').value=''
+    renderBlacklist(r.blacklist); avisar('Número adicionado à lista negra!')
+  }catch(e){erro(e)}
+}
+function renderBlacklist(lista){
+  $('statBlTotal').textContent=lista.length
+  const box=$('blLista'); box.innerHTML=''
+  if(!lista.length){const e=document.createElement('div'); e.className='empty'; e.textContent='Lista negra vazia.'; box.append(e); return}
+  for(const item of lista){
+    const row=document.createElement('div'); row.className='item-row'
+    row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:.5rem'
+    const info=document.createElement('div'); info.style.minWidth='0'
+    const num=document.createElement('div'); num.className='mono'; num.style.fontWeight='600'; num.textContent='+'+item.numero
+    const mot=document.createElement('div'); mot.className='meta-line'; mot.textContent=item.motivo
+    info.append(num,mot)
+    const rm=document.createElement('button'); rm.type='button'; rm.className='danger sm'; rm.textContent='Remover'
+    rm.onclick=async()=>{try{const r=await api('blacklist',{acao:'rem',numero:item.numero});renderBlacklist(r.blacklist)}catch(e){erro(e)}}
+    row.append(info,rm); box.append(row)
+  }
+}
+function renderDenuncias(lista){
+  $('statDenTotal').textContent=lista.length
+  $('statDenAbertas').textContent=lista.filter(d=>d.estado==='aberta').length
+  const box=$('denunciasLista'); box.innerHTML=''
+  if(!lista.length){const e=document.createElement('div'); e.className='empty'; e.textContent='Nenhuma denúncia registada.'; box.append(e); return}
+  for(const d of lista){
+    const row=document.createElement('div'); row.className='item-row'
+    const top=document.createElement('div'); top.style.cssText='display:flex;justify-content:space-between;gap:.5rem;font-weight:600'
+    const t=document.createElement('span'); t.textContent=`#${d.id} · ${d.grupo||'Privado'}`
+    const st=document.createElement('span'); st.className=d.estado==='confirmada'?'st-bad':d.estado==='resolvida'?'st-ok':'st-open'; st.textContent=d.estado
+    top.append(t,st)
+    const meta=document.createElement('div'); meta.className='meta-line'; meta.textContent=`Suspeito: ${d.suspeito} · ${d.motivo} · ${d.origem}`
+    row.append(top,meta)
+    if(d.texto){const tx=document.createElement('div'); tx.className='entry-text'; tx.textContent=d.texto; row.append(tx)}
+    const acts=document.createElement('div'); acts.className='acoes'; acts.style.marginTop='.5rem'
+    const b1=document.createElement('button'); b1.type='button'; b1.className='danger sm'; b1.textContent='Confirmar e bloquear'
+    b1.onclick=async()=>{try{const r=await api('denuncias/'+d.id,{estado:'confirmada',bloquear:true});renderBlacklist(r.blacklist);carregar()}catch(e){erro(e)}}
+    const b2=document.createElement('button'); b2.type='button'; b2.className='ghost sm'; b2.textContent='Resolver'
+    b2.onclick=async()=>{try{await api('denuncias/'+d.id,{estado:'resolvida'});carregar()}catch(e){erro(e)}}
+    acts.append(b1,b2); row.append(acts); box.append(row)
+  }
+}
+async function limparDenuncias(){
+  try{const r=await api('denuncias',undefined,'DELETE'); renderDenuncias(r.denuncias); avisar('Denúncias resolvidas limpas!')}catch(e){erro(e)}
+}
+
+/* Menu / Grupos / Extras */
+function opcao(o={titulo:'',resposta:''}){
+  const f=document.createElement('div'); f.className='item-row'
+  const i=document.createElement('input'); i.placeholder='Título'; i.value=o.titulo||''
+  const t=document.createElement('textarea'); t.placeholder='Resposta'; t.value=o.resposta||''
+  const foot=document.createElement('div'); foot.className='item-row-foot'
+  const b=document.createElement('button'); b.type='button'; b.className='danger sm'; b.textContent='Remover'
+  b.onclick=()=>f.remove(); foot.append(b); f.append(i,t,foot); $('opcoes').append(f)
+}
+function gatilho(g={palavra:'',resposta:''}){
+  const f=document.createElement('div'); f.className='item-row'
+  const i=document.createElement('input'); i.placeholder='Palavra-chave'; i.value=g.palavra||''
+  const t=document.createElement('textarea'); t.placeholder='Resposta'; t.value=g.resposta||''
+  const foot=document.createElement('div'); foot.className='item-row-foot'
+  const b=document.createElement('button'); b.type='button'; b.className='danger sm'; b.textContent='Remover'
+  b.onclick=()=>f.remove(); foot.append(b); f.append(i,t,foot); $('gatilhos').append(f)
+}
+function renderGrupoCmds(){
+  const box=$('listaGrupoCmds'); box.innerHTML=''
+  for(const [cmd,desc] of CMDS_GRUPO){
+    const d=document.createElement('div')
+    d.style.cssText='display:flex;justify-content:space-between;gap:.75rem;padding:.5rem 0;border-top:1px solid var(--line);font-size:.85rem'
+    const c=document.createElement('code'); c.className='cmd-name'; c.textContent=cmd
+    const s=document.createElement('span'); s.style.cssText='color:var(--muted);text-align:right'; s.textContent=desc
+    d.append(c,s); box.append(d)
+  }
+}
+function renderFiltros(){
+  const box=$('filtroCats'); box.innerHTML=''
+  for(const cat of ['Todos',...catalogoDados.map(g=>g.categoria)]){
+    const b=document.createElement('button'); b.type='button'; b.textContent=cat
+    b.className=cat===catAtiva?'atual':''
+    b.onclick=()=>{catAtiva=cat;renderFiltros();renderCatalogo()}; box.append(b)
+  }
+}
+function renderCatalogo(){
+  const q=$('buscaCmd').value.trim().toLowerCase()
+  const tb=$('tabelaComandos'), cards=$('cardsComandos'); tb.innerHTML=''; cards.innerHTML=''
+  let num=0
+  for(const g of catalogoDados){
+    const items=g.itens.map(it=>({...it,num:++num}))
+    if(catAtiva!=='Todos'&&g.categoria!==catAtiva) continue
+    for(const it of items){
+      const ns=String(it.num).padStart(2,'0')
+      if(q&&!ns.includes(q)&&String(it.num)!==q&&!it.cmd.toLowerCase().includes(q)&&!it.desc.toLowerCase().includes(q)) continue
+      const exNum=it.ex.startsWith(it.cmd)?ns+it.ex.slice(it.cmd.length):it.ex
+      const tr=document.createElement('tr')
+      const tdN=document.createElement('td'); tdN.className='cmd-num'; tdN.textContent=ns
+      const tdC=document.createElement('td'); const cc=document.createElement('code'); cc.className='cmd-name'; cc.textContent=it.cmd; tdC.append(cc)
+      const tdD=document.createElement('td'); tdD.textContent=it.desc
+      const tdE=document.createElement('td'); const ce=document.createElement('code'); ce.className='cmd-ex'; ce.textContent=it.ex; tdE.append(ce)
+      const tdA=document.createElement('td'); const bt=document.createElement('button'); bt.type='button'; bt.className='sm ghost'; bt.textContent='Copiar'
+      bt.onclick=()=>copiarTexto(exNum,'Copiado: '+exNum); tdA.append(bt)
+      tr.append(tdN,tdC,tdD,tdE,tdA); tb.append(tr)
+
+      const card=document.createElement('div'); card.className='cmd-card'
+      const info=document.createElement('div'); info.className='cmd-card-info'
+      const top=document.createElement('div'); top.className='cmd-card-title'
+      const nm=document.createElement('span'); nm.className='cmd-num'; nm.textContent=ns
+      const cm=document.createElement('code'); cm.className='cmd-name'; cm.textContent=it.cmd
+      top.append(nm,cm)
+      const ds=document.createElement('div'); ds.className='cmd-card-desc'; ds.textContent=it.desc
+      const ex=document.createElement('div'); ex.className='cmd-card-ex mono'; ex.textContent=exNum
+      info.append(top,ds,ex)
+      const cb=document.createElement('button'); cb.type='button'; cb.className='sm ghost'; cb.textContent='Copiar'
+      cb.onclick=()=>copiarTexto(exNum,'Copiado: '+exNum)
+      card.append(info,cb); cards.append(card)
+    }
+  }
+  $('statTotal').textContent=num||20
+}
+
+function mostrar(d){
+  estadoAtual=d
+  $('login').hidden=true; $('painel').hidden=false
+  $('userEmail').textContent=d.email||''
+  $('planoTexto').textContent=d.gratis&&d.ativo?'Grátis':d.ativo?'Ativo até '+new Date(d.ate).toLocaleDateString('pt'):'Inativo'
+  const pausado=!!d.pausado && !!d.temSessao
+  const ligado=d.estado==='ligado' && !d.pausado
+  const vinculado=ligado || !!d.temSessao
+  const semSessao=d.estado==='desligado' && !d.temSessao
+  const st=$('waEstado')
+  st.textContent=pausado?'pausado':d.estado
+  st.className=ligado?'state-on':(d.estado==='desligado'||pausado)?'state-off':'state-wait'
+  $('erroLigacao').hidden=!d.erroLigacao; if(d.erroLigacao) $('erroLigacao').textContent=d.erroLigacao
+  $('qrWrap').hidden=!d.qr; if(d.qr) $('qr').src=d.qr
+  $('blocoCodigo').hidden=!d.codigo; if(d.codigo) $('codigoValor').textContent=d.codigo
+  $('blocoPausado').hidden=!pausado
+  $('escolhaModo').hidden=!semSessao
+  const btPower=$('btPower'), btPowerTxt=$('btPowerTxt')
+  btPower.hidden=!vinculado
+  btPower.className='bt-power '+(pausado?'principal':'danger')
+  btPowerTxt.textContent=pausado?'Ligar BOT':'Desligar BOT'
+  const btPausar=$('btPausar')
+  btPausar.hidden=!vinculado
+  btPausar.className=pausado?'principal':'danger'
+  btPausar.textContent=pausado?'Ligar BOT':'Desligar BOT'
+  const btDes=$('btDesligar')
+  btDes.hidden=semSessao
+  if(btDes.dataset.confirm!=='1'){
+    btDes.className=vinculado?'ghost':'danger'
+    btDes.textContent=vinculado?'Desvincular WhatsApp':'Cancelar ligação'
+  }
+  if(d.stats){$('statMsgs').textContent=d.stats.mensagens||0;$('statCmds').textContent=d.stats.comandos||0}
+}
+const ver=()=>api('eu').then(mostrar)
+
+async function carregar(){
+  const d=await api('eu'); mostrar(d)
+  for(const k of ['ligado','antilink','antispam','antiburla','apagarBurla']) $(k).checked=!!d.grupo[k]
+  for(const k of ['boasVindas','regras','despedida','palavras']) $(k).value=d.grupo[k]||''
+  $('likeAtivo').checked=!!d.grupo.autolike
+  emojiAtivo=d.grupo.likeEmoji||'👍'
+  document.querySelectorAll('#emojiPicker button').forEach(x=>x.className=x.dataset.emoji===emojiAtivo?'atual':'')
+  $('saudacao').value=d.saudacao||''; $('opcoes').innerHTML=''; (d.opcoes||[]).forEach(opcao)
+  $('gatilhos').innerHTML=''; (d.gatilhos||[]).forEach(gatilho)
+  const a=d.ausencia||{}; $('ausLigado').checked=!!a.ligado; $('ausInicio').value=a.inicio||''; $('ausFim').value=a.fim||''; $('ausMsg').value=a.mensagem||''
+  $('lojaPagamento').value=d.lojaConfig?.pagamento||''
+  $('produtosLista').innerHTML=''; (d.produtos||[]).forEach(addProduto)
+  renderPedidos(d.pedidos||[])
+  renderDenuncias(d.denuncias||[])
+  renderBlacklist(d.blacklist||[])
+  renderGrupoCmds()
+  const [cats,mt]=await Promise.all([api('comandos').catch(()=>[]),api('menu-texto').catch(()=>({menu:''}))])
+  catalogoDados=cats; $('menuPreview').textContent=mt.menu||''
+  renderFiltros(); renderCatalogo(); carregarGruposWA()
+}
+
+const gravar=()=>api('menu',{saudacao:$('saudacao').value,opcoes:[...$('opcoes').children].map(f=>({titulo:f.children[0].value,resposta:f.children[1].value}))}).then(()=>avisar('Menu guardado')).catch(erro)
+const gravarGrupo=()=>api('grupo',{ligado:$('ligado').checked,antilink:$('antilink').checked,antispam:$('antispam').checked,boasVindas:$('boasVindas').value,regras:$('regras').value,despedida:$('despedida').value,palavras:$('palavras').value}).then(()=>avisar('Grupos guardados')).catch(erro)
+const gravarAutomacao=()=>api('automacao',{gatilhos:[...$('gatilhos').children].map(f=>({palavra:f.children[0].value,resposta:f.children[1].value})),ausencia:{ligado:$('ausLigado').checked,inicio:$('ausInicio').value,fim:$('ausFim').value,mensagem:$('ausMsg').value}}).then(()=>avisar('Automações guardadas')).catch(erro)
+
+async function clientes(){
+  try{
+    const l=await api('admin')
+    const box=$('painel').hidden?$('lista'):$('listaPainel'); box.innerHTML=''
+    for(const u of l){
+      const row=document.createElement('div'); row.className='admin-user'
+      const lbl=document.createElement('span'); lbl.textContent=u.email+(u.bloqueado?' (bloqueado)':' (ativo)')
+      const acts=document.createElement('div'); acts.className='acoes'; acts.style.marginTop='0'
+      for(const [t,dias] of [['Ativar 30d',30],['Bloquear',0]]){
+        const b=document.createElement('button'); b.type='button'; b.className='sm'+(dias===0?' danger':'')
+        b.textContent=t; b.onclick=()=>api('admin/'+u.id,{dias}).then(clientes).catch(erro); acts.append(b)
+      }
+      row.append(lbl,acts); box.append(row)
+    }
+  }catch(e){erro(e)}
+}
+
+setInterval(()=>{if(!$('painel').hidden) ver().catch(()=>{})},3000)
+carregar().catch(()=>{})
+api('config').then(c=>{$('adminLogin').hidden=!c.admin;$('admin').hidden=!c.admin}).catch(()=>{})
+</script>
+</body>
+</html>
